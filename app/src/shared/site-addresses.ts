@@ -7,8 +7,10 @@ const directionPrefix = /^\/(?:(uk|en|de|fr|es|pl|it|pt|ja|zh)\/)?(pro|contra|re
 export function hostDirection(hostname: string): SiteDirection | undefined {
   return SITE_DIRECTIONS.find(direction => hostname === `${direction}.verbacorpus.org`);
 }
+/** The address the UPA archive was first planned under; it only redirects to the archive on non.verba. */
+export const UPA_ALIAS_HOST = 'upa.verbacorpus.org';
 export function isVerbaHost(hostname: string): boolean {
-  return hostname === 'verbacorpus.org' || hostname === 'www.verbacorpus.org' || Boolean(hostDirection(hostname));
+  return hostname === 'verbacorpus.org' || hostname === 'www.verbacorpus.org' || hostname === UPA_ALIAS_HOST || Boolean(hostDirection(hostname));
 }
 export function isAlphabetPath(path: string): boolean {
   return /^\/(?:en\/)?letters-lab(?:\.html)?\/?$/.test(path);
@@ -27,6 +29,10 @@ export function canonicalAddress(input: URL): URL | null {
   for (let pass = 0; pass < 8; pass++) {
     const before = url.href;
     if (url.hostname === 'www.verbacorpus.org') url.hostname = 'verbacorpus.org';
+    if (url.hostname === UPA_ALIAS_HOST) {
+      url.hostname = 'non.verbacorpus.org';
+      if (!/^\/(?:non\/)?upa(?=\/|$)/.test(url.pathname)) url.pathname = UPA_BASE + url.pathname;
+    }
     const nested = url.pathname.match(/^\/(?:non\/)?upa\/(en\/)?(letters-lab|fonts)(?:\.html)?\/?$/);
     if (nested) { url.hostname = 'para.verbacorpus.org'; url.pathname = `/${nested[1] ?? ''}${nested[2]}`; }
     else if (isParaToolPath(url.pathname) || url.pathname === '/font-index.json') { url.hostname = 'para.verbacorpus.org'; url.pathname = url.pathname.replace(/\.html\/?$|\/$/g, ''); }

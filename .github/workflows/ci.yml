@@ -161,6 +161,10 @@ jobs:
           curl --fail --silent --show-error --retry 5 --retry-all-errors https://para.verbacorpus.org/letters-lab > /dev/null
           curl --fail --silent --show-error --retry 5 --retry-all-errors https://non.verbacorpus.org/upa/page-frames > /dev/null
           curl --fail --silent --show-error --retry 5 --retry-all-errors 'https://non.verbacorpus.org/upa/api/v1/patterns?limit=1' > /dev/null
+          # upa.verbacorpus.org is an alias: it must redirect into the archive, path intact.
+          # A newly attached domain can take a minute to get its certificate.
+          alias_target=$(curl --silent --show-error --retry 8 --retry-delay 10 --retry-all-errors --output /dev/null --write-out '%{redirect_url}' 'https://upa.verbacorpus.org/page-frames?paper=a5')
+          test "$alias_target" = 'https://non.verbacorpus.org/upa/page-frames?paper=a5'
       - name: Verify the published sites in Chromium and WebKit
         timeout-minutes: 9
         run: pnpm test:verba
