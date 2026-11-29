@@ -14,7 +14,7 @@ const existing = await call('GET');
 for (const name of ['wrangler.jsonc', 'wrangler.non.jsonc']) {
   const config = JSON.parse(await readFile(new URL('../' + name, import.meta.url), 'utf8'));
   for (const route of config.routes.filter(route => route.custom_domain)) {
-    if (!/^(?:(?:www|pro|contra|re|para|non)\.)?verbacorpus\.org$/.test(route.pattern)) throw new Error('Unexpected Verba domain');
+    if (!/^(?:(?:www|pro|contra|re|para|non|upa)\.)?verbacorpus\.org$/.test(route.pattern)) throw new Error('Unexpected Verba domain');
     const prior = existing.find(domain => domain.hostname === route.pattern);
     if (prior && prior.service !== config.name) throw new Error(`${route.pattern} belongs to another Worker; retaining it`);
     if (prior) { console.log(`Verified ${route.pattern} → ${config.name}`); continue; }

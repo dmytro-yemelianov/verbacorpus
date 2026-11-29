@@ -27,6 +27,27 @@ describe('canonical Verba addresses', () => {
     expect(canonicalAddress(new URL(from))?.href).toBe(to);
     expect(canonicalAddress(new URL(to))).toBeNull();
   });
+  it.each([
+    ['https://upa.verbacorpus.org/', 'https://non.verbacorpus.org/upa/'],
+    ['http://upa.verbacorpus.org', 'https://non.verbacorpus.org/upa/'],
+    ['https://upa.verbacorpus.org/p/p000123?color=red#grid', 'https://non.verbacorpus.org/upa/p/p000123?color=red#grid'],
+    ['https://upa.verbacorpus.org/en/page-frames?paper=a5', 'https://non.verbacorpus.org/upa/en/page-frames?paper=a5'],
+    ['https://upa.verbacorpus.org/api/v1/patterns?limit=1', 'https://non.verbacorpus.org/upa/api/v1/patterns?limit=1'],
+    ['https://upa.verbacorpus.org/upa/uvc', 'https://non.verbacorpus.org/upa/uvc'],
+    ['https://upa.verbacorpus.org/non/upa/page-frames', 'https://non.verbacorpus.org/upa/page-frames'],
+    ['https://upa.verbacorpus.org/fonts?font=cozette', 'https://para.verbacorpus.org/fonts?font=cozette'],
+  ])('sends the upa alias %s to the UPA archive in one step', (from, to) => {
+    expect(canonicalAddress(new URL(from))?.href).toBe(to);
+    expect(canonicalAddress(new URL(to))).toBeNull();
+  });
+  it('treats upa.verbacorpus.org as an alias, never as a direction of its own', async () => {
+    expect(hostDirection('upa.verbacorpus.org')).toBeUndefined();
+    expect(publicHref('https://upa.verbacorpus.org/p/p000123', new URL('https://non.verbacorpus.org/'))).toBe('/upa/p/p000123');
+    expect(publicHref('https://upa.verbacorpus.org/', new URL('https://verbacorpus.org/'))).toBe('https://non.verbacorpus.org/upa/');
+    const response = await worker.fetch(new Request('https://upa.verbacorpus.org/p/p000123?color=red'), {} as never);
+    expect(response.status).toBe(308);
+    expect(response.headers.get('location')).toBe('https://non.verbacorpus.org/upa/p/p000123?color=red');
+  });
   it('retains archive context and document fragments while replacing old links', () => {
     const from = new URL('https://non.verbacorpus.org/non/upa/page-frames?paper=a5&from=%2Fnon%2Fupa%2F%3Fq%3D151#title=%D0%87%D0%B6%D0%B0%D0%BA');
     const target = canonicalAddress(from)!;
