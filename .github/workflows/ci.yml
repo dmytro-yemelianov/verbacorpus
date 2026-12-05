@@ -92,6 +92,15 @@ jobs:
       - run: npm install --global pnpm@12.9.1
       - run: pnpm install --frozen-lockfile
         working-directory: .upa-source
+      # The UPA build downloads its 22 frame fonts from Nasinnia and re-checks every
+      # cached file against data/frame-fonts.lock.json, so a stale cache is safe and a
+      # warm one keeps deploys going while Nasinnia is unreachable.
+      - name: Reuse the frame fonts already fetched from Nasinnia
+        uses: actions/cache@v6
+        with:
+          path: .upa-source/site/.generated/nasinnia-fonts
+          key: nasinnia-frame-fonts-${{ hashFiles('.upa-source/data/frame-fonts.lock.json') }}
+          restore-keys: nasinnia-frame-fonts-
       - name: Verify the UPA source before deployment
         run: pnpm lint && pnpm exec tsc --noEmit && pnpm site:check && pnpm test
         working-directory: .upa-source
