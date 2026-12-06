@@ -1,10 +1,36 @@
-# Хендовер: Verba API, картки, шрифти й UPA — оновлено 2026-11-30 00:40 EET
+# Хендовер: Verba API, картки, шрифти й UPA — оновлено 2026-12-06
 
 Для наступного агента (Gemini / Codex). Читай цей файл повністю перед будь-якою дією.
 Мова роботи з Дмитром — українська. Рішення, які змінюють продакшн (злиття, розгортання, DNS, нові репо),
 — тільки після явного «так» Дмитра.
 
-## 0. Стан на 2026-11-30 — читай спершу
+## 00. Що змінилося 5–6.12 — читай перед розділом 0
+
+- **Шрифти рамок UPA тепер із Nasinnia, і це живе.** План `upa-archive` PR #26 виконано:
+  - `upa-archive` #31: збірка сайту качає 22 шрифти з `GET /v1/fonts/{id}`, звіряє кожен з
+    `data/frame-fonts.lock.json` (SHA-256) і кешує в `site/.generated/nasinnia-fonts/`.
+  - Verba #37 і #38: пін `upa-release` і `actions/cache` для цих шрифтів у релізному job.
+  - Живий `non.verbacorpus.org/upa/page-fonts.json` віддає 22 шрифти, у `cozette` і `cozette_full`
+    baseline 12 (раніше 10). Поля `textedRevision` і `librarySha256` прибрано.
+  - Холодна збірка UPA тепер потребує Nasinnia або теплого кешу.
+  - Змінити шрифт рамки: правка → `pnpm fonts:pack` → імпорт і розгортання в `nasinnia` →
+    `pnpm fonts:lock` → коміт (див. `upa-archive/docs/TEXTED-FONTS.md`, розділ «Where the site gets its frame fonts»).
+- **Nasinnia** `main` = `7be8b6d`, Worker `f35f4dd4` (відкат — `a8716536`). Завантаження шрифту віддає
+  `metrics`, `provenance` і `licenseText`.
+- **Пастка релізу (виправлено).** Перше розгортання #37 двічі впало у WebKit на тесті рамки з
+  `prefers-reduced-motion`. Причина: WebKit оновлює збережений `MediaQueryList` лише з наступним кадром.
+  Виправлено в `upa-archive` #32 (`site/src/embroidery.ts` питає `matchMedia` на кожному тику).
+- **upa-archive** #33: `data/page-fonts.json` і імпортер теж кажуть baseline 12 для Cozette. Тест lock більше
+  нічого не підмінює.
+- **upa-archive**, решта:
+  - #29: `pnpm audit` чистий.
+  - #30: раннер `raps-ci` сам стартує після перезавантаження (`@reboot` у crontab;
+    `ssh raps-ci 'bash -s -- autostart 1' < scripts/ci/provision-raps-ci-runner.sh`).
+  - #28 закрито: тире на картках лагодимо у Verba (`app/src/card/glyphs.ts`), окремим планом.
+- **Пункт 0.3.1 нижче виконано.** Наступне за рішенням Дмитра: план для `para.verbacorpus.org/fonts` →
+  оглядач Nasinnia (п. 0.3.2), далі план 4 (догфудинг). §8 UPA (ліцензія, публічність) відкладено.
+
+## 0. Стан на 2026-11-30
 
 Сесія 29–30.11 велася з теки `~/github/upa-archive` і зачепила три репозиторії: `upa-archive`, `verbacorpus`,
 `nasinnia`. Розділи 1–3 і 5–7 нижче чинні з правками; розділ 4 — історія: стилі карток і «гачки» вже в `main`.
