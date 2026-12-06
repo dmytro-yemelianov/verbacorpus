@@ -174,9 +174,26 @@ jobs:
           # A newly attached domain can take a minute to get its certificate.
           alias_target=$(curl --silent --show-error --retry 8 --retry-delay 10 --retry-all-errors --output /dev/null --write-out '%{redirect_url}' 'https://upa.verbacorpus.org/page-frames?paper=a5')
           test "$alias_target" = 'https://non.verbacorpus.org/upa/page-frames?paper=a5'
+      - name: Verify para.verba/fonts is served by Nasinnia
+        run: |
+          if ! curl --fail --silent --retry 3 --retry-all-errors https://nasinnia.miwaniza.workers.dev/v1/health > /dev/null; then
+            echo "::error::Nasinnia (nasinnia.miwaniza.workers.dev) is down or degraded; para.verbacorpus.org/fonts is served from it. The Verba deploy itself succeeded."
+            exit 1
+          fi
+          for path in /fonts /en/fonts '/fonts?font=texted-vga-8x16' '/fonts?font=cozette' '/en/fonts?font=spleen_6x12'; do
+            body=$(curl --fail --silent --show-error --retry 5 --retry-all-errors "https://para.verbacorpus.org$path") || { echo "::error::para.verbacorpus.org$path failed"; exit 1; }
+            for marker in data-nasinnia-explorer data-verba-shell; do
+              printf '%s' "$body" | grep -q "$marker" || { echo "::error::para.verbacorpus.org$path lacks $marker (explorer or shell missing)"; exit 1; }
+            done
+          done
+          curl --fail --silent --show-error https://nasinnia.miwaniza.workers.dev/v1/fonts/cozette | grep -q '"editorFontId"' || { echo "::error::Nasinnia detail lacks editorFontId (catalog:sync not run?)"; exit 1; }
+          curl --fail --silent --show-error --head 'https://para.verbacorpus.org/fonts/spectral.css' > /dev/null
       - name: Verify the published sites in Chromium and WebKit
         timeout-minutes: 9
-        run: pnpm test:verba
+        # para.verbacorpus.org/fonts is Nasinnia's explorer now; its checks live in Nasinnia's own
+        # browser tests and in the step above. UPA's catalogue checks still run before deployment,
+        # where the local preview has no Nasinnia and /fonts falls back to UPA's catalogue.
+        run: pnpm test:verba --grep-invert 'full font catalogue previews|legacy font catalogue bookmarks|downloads and opens a portable Ukrainian document|download as bitmap fonts and enter the editor'
         working-directory: .upa-source
         env:
           VERBA_INTEGRATION_URL: https://non.verbacorpus.org
