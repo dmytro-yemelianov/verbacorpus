@@ -13,6 +13,7 @@ import { directionRoute } from "./shared/directions";
 import { upaRequest } from "./upa";
 import { loadCorpus } from "./corpus-data";
 import { withSiteShell } from './site-shell';
+import { fontsExplorerRequest } from './fonts-explorer';
 import { receiveDiagnostics } from './diagnostics';
 import { canonicalAddress, hostDirection, isVerbaHost, publicHref } from './shared/site-addresses';
 import { initBot, formatProverbHtml, draftNews, sendCardWithFallback } from "./telegram";
@@ -104,6 +105,8 @@ const application = {
   async fetch(request: Request, env: Env, _ctx?: ExecutionContext): Promise<Response> {
     try {
       const url = new URL(request.url);
+      const fonts = await fontsExplorerRequest(request, env.FONTS, env.VERBA_LOCAL_PREVIEW === '1');
+      if (fonts) return fonts;
       const upa = await upaRequest(request, env.UPA, env.VERBA_LOCAL_PREVIEW === '1');
       if (upa) return upa;
       if (url.pathname === '/embroidery.css' && (request.method === 'GET' || request.method === 'HEAD')) return cachedEmbroideryCssResponse(request, env.UPA, _ctx);
