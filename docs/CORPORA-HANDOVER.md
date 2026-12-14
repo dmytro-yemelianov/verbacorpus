@@ -93,7 +93,7 @@ npx wrangler deploy --config wrangler.preview.jsonc
 `/non/upa/` та `/non/upa/api/v1/patterns`, потім каталог, генератор,
 скан і API без авторизації. Публічний `verbacorpus.org` цими командами не змінюється.
 
-Адреса прев’ю: https://ukr-proverbs-corpus-preview.miwaniza.workers.dev/non/upa/.
+Адреса прев’ю була такою (Worker видалено 14 грудня, див. нижче): https://ukr-proverbs-corpus-preview.miwaniza.workers.dev/non/upa/.
 Під час початкової перевірки 13 листопада всі 9 інтеграційних Chromium-сценаріїв
 пройшли на Cloudflare, зокрема навігація зі збереженням фільтра без JavaScript,
 генератор, скани, API, канонічні експорти, WebP/WASM та мобільний каталог.
@@ -101,6 +101,13 @@ npx wrangler deploy --config wrangler.preview.jsonc
 CI Verba зелений; GitHub не запускає CI приватного UPA через білінг/ліміт витрат облікового запису.
 Чернетки PR: [Verba #6](https://github.com/dmytro-yemelianov/verbacorpus/pull/6)
 та [UPA #9](https://github.com/dmytro-yemelianov/upa-archive/pull/9).
+
+### 2026-12-14 — прев’ю вимкнено
+
+Worker `ukr-proverbs-corpus-preview` видалено 14 грудня. Він не оновлювався
+з 13 листопада і віддавав корпус 1.0.2, коли публічні домени вже служать 1.0.4;
+на нього не посилалися ані тести, ані CI. `app/wrangler.preview.jsonc` лишився,
+і команди вище знову створять таке прев’ю, коли воно знадобиться.
 
 ## Де продовжувати роботу
 
