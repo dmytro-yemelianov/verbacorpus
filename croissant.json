@@ -21,12 +21,12 @@
   "@type": "Dataset",
   "conformsTo": "http://mlcommons.org/croissant/1.0",
   "name": "verba-ukrainian-proverbs-corpus",
-  "description": "A canonical, deduplicated, source-attributed corpus of 48,787 Ukrainian proverbs and adages unified from five digitized collections (1841–present). Each entry carries a modern-spelling rendering and 1–3 thematic categories; ~30,500 include scholarly explanations.",
+  "description": "A canonical, deduplicated, source-attributed corpus of 48,787 Ukrainian proverbs and adages unified from five digitized collections (1841–present). Each entry carries a modern-spelling rendering, 1–3 thematic categories and a short highlight fragment (hook); ~30,500 include scholarly explanations.",
   "version": "1.0.4",
   "datePublished": "2026-11-26",
   "license": "https://creativecommons.org/licenses/by/4.0/",
   "url": "https://verbacorpus.org",
-  "citation": "Yemelianov, Dmytro (2026). verba — Ukrainian Proverbs Corpus (v1.0.3). https://verbacorpus.org",
+  "citation": "Yemelianov, Dmytro (2026). verba — Ukrainian Proverbs Corpus (v1.0.4). https://verbacorpus.org",
   "isBasedOn": [
     {
       "@type": "Book",
@@ -82,8 +82,8 @@
       "@type": "cr:FileObject",
       "@id": "corpus.csv",
       "name": "corpus.csv",
-      "description": "The full corpus as CSV (one row per proverb, 10 columns).",
-      "contentUrl": "https://github.com/dmytro-yemelianov/verbacorpus/releases/download/v1.0.0/corpus.csv",
+      "description": "The full corpus as CSV (one row per proverb, 12 columns).",
+      "contentUrl": "https://github.com/dmytro-yemelianov/verbacorpus/releases/download/v1.0.4/corpus.csv",
       "encodingFormat": "text/csv",
       "sha256": "PLACEHOLDER_SHA256"
     }
@@ -197,6 +197,81 @@
             },
             "extract": {
               "column": "variant_group"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "proverbs/normalized_text",
+          "name": "normalized_text",
+          "description": "Lowercased, punctuation-stripped match key.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "corpus.csv"
+            },
+            "extract": {
+              "column": "normalized_text"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "proverbs/keyword",
+          "name": "keyword",
+          "description": "Lemma/term (Franko), if any.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "corpus.csv"
+            },
+            "extract": {
+              "column": "keyword"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "proverbs/source_refs",
+          "name": "source_refs",
+          "description": "Per-source references, ;-joined.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "corpus.csv"
+            },
+            "extract": {
+              "column": "source_refs"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "proverbs/hook",
+          "name": "hook",
+          "description": "Short fragment of the proverb (1–4 words) used to highlight it on cards; LLM-generated, empty in one entry.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "corpus.csv"
+            },
+            "extract": {
+              "column": "hook"
+            }
+          }
+        },
+        {
+          "@type": "cr:Field",
+          "@id": "proverbs/hook_source",
+          "name": "hook_source",
+          "description": "model or rule: what produced the hook.",
+          "dataType": "sc:Text",
+          "source": {
+            "fileObject": {
+              "@id": "corpus.csv"
+            },
+            "extract": {
+              "column": "hook_source"
             }
           }
         }

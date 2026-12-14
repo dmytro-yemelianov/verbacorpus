@@ -124,7 +124,7 @@ The corpus is versioned (SemVer-for-data) and published as **[GitHub Releases](h
 
 - **Hugging Face:** [`datasets/dmytro-yemelianov/verba`](https://huggingface.co/datasets/dmytro-yemelianov/verba) — load with `datasets`/`pandas` or the `hf` CLI; the `train` split is `corpus.csv` (48787 rows), shipped alongside `sources.csv`, `croissant.json`, and the data card as the dataset README.
 - **Data card:** [`DATACARD.md`](DATACARD.md) (Datasheets-for-Datasets) · **machine-readable:** [`croissant.json`](croissant.json) (MLCommons Croissant) · **changes:** [`CHANGELOG.md`](CHANGELOG.md)
-- **Cite:** see [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository") — Yemelianov, Dmytro (2026). *verba — Ukrainian Proverbs Corpus* (v1.0.0).
+- **Cite:** see [`CITATION.cff`](CITATION.cff) (GitHub's "Cite this repository") — Yemelianov, Dmytro (2026). *verba — Ukrainian Proverbs Corpus* (v1.0.4).
 - **License:** compilation + enrichment **CC BY 4.0**; historical source texts public domain; modern-collection texts under their publishers' rights (see the data card).
 
 ## Contents
@@ -140,7 +140,7 @@ The corpus is versioned (SemVer-for-data) and published as **[GitHub Releases](h
 | column | meaning |
 |---|---|
 | id | stable id (`pNNNNNN`) |
-| text | verbatim proverb (1901 orthography preserved, never modified) |
+| text | proverb in its source orthography; cleaned, not rewritten — v1.0.1 removed leading junk, replaced homoglyphs and canonicalised ASCII forms, v1.0.3 normalised punctuation and spacing in 2,366 entries without changing a letter |
 | normalized_text | lowercased, punctuation-stripped match key |
 | modern_text | modern standard Ukrainian spelling (LLM-generated) |
 | keyword | lemma/term (Franko), if any |
@@ -149,6 +149,8 @@ The corpus is versioned (SemVer-for-data) and published as **[GitHub Releases](h
 | sources | `;`-joined source citation keys |
 | source_refs | `;`-joined per-source references |
 | variant_group | id linking probable dialectal variants |
+| hook | short fragment of the proverb (1–4 words) used to highlight it on cards; empty in one entry (LLM-generated) |
+| hook_source | `model` or `rule`: what produced the hook |
 
 ## Categories (taxonomy)
 27 fixed themes (see `enrich/taxonomy.csv`): work_labor, poverty_wealth, food_hunger,
@@ -161,6 +163,8 @@ trade_money, ethnic_local, emotion_mood, nature_weather, appearance_reputation, 
 `category`, `modern_text`, cleaned `explanation`, and the tuned `variant_group` are **LLM-generated
 data artifacts** (produced by batched Claude Code agents — not a deterministic build).
 Regenerating them requires Claude Code. See `enrich/REPORT.md` for the coverage and quality audit.
+`hook` is also model-generated: 48,647 hooks came from a Gemini model and 140 from fallback rules in
+`enrich/pass_c.py`, and `hook_source` says which. Hooks are validated as substrings of `text`, not audited for aptness.
 
 ## Sources
 - **Franko 1901** — Іван Франко, *Галицько-руські народні приповідки* (~30906 entries, with explanations).
@@ -180,6 +184,7 @@ python -m pytest     # run the test suite
 ## Known limitations
 - Variant groups are link-only (non-destructive): records are grouped by fuzzy similarity (rapidfuzz `token_set_ratio` ≥ 85), never merged; groups larger than 8 are dissolved to curb over-linking. Final: 5064 groups.
 - Categorization is best-effort, single-pass: a quality audit (n=40) found modern_text ~95% acceptable and category tags ~85% acceptable (~15% debatable/wrong, usually secondary tags or themes outside the 27-key vocabulary). The primary category tag is the most reliable.
+- Hooks are model-chosen fragments, validated only as substrings of `text`; how well they capture the proverb was not audited. `corpus.xml` does not carry `hook` or `hook_source`.
 
 ## Support
 

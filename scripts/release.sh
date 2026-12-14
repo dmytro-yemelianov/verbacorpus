@@ -24,9 +24,9 @@ cp corpus.csv corpus.json corpus.xml DATACARD.md croissant.json references.bib r
 # corpus.jsonl from the array corpus.json
 python3 -c "import json,sys; [sys.stdout.write(json.dumps(r,ensure_ascii=False)+'\n') for r in json.load(open('corpus.json'))]" > "$STAGE/corpus.jsonl"
 
-# 3. sha256s + fill croissant's CSV hash
+# 3. sha256s + fill croissant's CSV hash, and point its download at this release
 CSV_SHA="$(sha256sum "$STAGE/corpus.csv" | cut -d' ' -f1)"
-sed "s/PLACEHOLDER_SHA256/${CSV_SHA}/" croissant.json > "$STAGE/croissant.json"
+sed -e "s/PLACEHOLDER_SHA256/${CSV_SHA}/" -e "s#/releases/download/v[^/]*/corpus\.csv#/releases/download/${TAG}/corpus.csv#" croissant.json > "$STAGE/croissant.json"
 
 # 4. zip bundle
 ZIP="verba-corpus-${TAG}.zip"
