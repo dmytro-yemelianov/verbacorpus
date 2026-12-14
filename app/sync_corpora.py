@@ -22,13 +22,14 @@ def snapshot(upa, nasinnia, destination):
     patterns = json.loads(pattern_bytes)
     if not isinstance(patterns, list) or not patterns:
         raise ValueError("Empty UPA catalog")
-    fonts = []
+    fonts = {}
     for path in sorted((nasinnia / "data").rglob("*.json")):
         record = json.loads(path.read_text())
         if isinstance(record, dict) and isinstance(record.get("glyphData"), list) and record["glyphData"]:
-            fonts.append((path, record))
+            # Some fonts are stored twice (data/<id>.json and data/oldschool/<id>.json): count records, not files.
+            fonts.setdefault(record["id"], (path, record))
     eligible = []
-    for path, record in fonts:
+    for path, record in fonts.values():
         chars = {g.get("character") for g in record["glyphData"]}
         if REQUIRED <= chars and record.get("downloadAllowed") is True and record.get("license", {}).get("redistributionAllowed") is True:
             eligible.append((path, record))
@@ -51,7 +52,7 @@ def snapshot(upa, nasinnia, destination):
                 raise ValueError("Unexpected raster width")
             int(row, 16)
     summary = {
-        "upa": {"patterns": len(patterns), "publication": "preparation", "source": "upa-archive/data/patterns.v3.json", "revision": revision(upa), "sha256": digest(pattern_bytes)},
+        "upa": {"patterns": len(patterns), "publication": "published", "url": "https://non.verbacorpus.org/upa/", "reuseTerms": "undecided", "source": "upa-archive/data/patterns.v3.json", "revision": revision(upa), "sha256": digest(pattern_bytes)},
         "nasinnia": {"rasterRecords": len(fonts), "ukrainianRedistributableRecords": len(eligible), "specimenId": font["id"], "source": str(Path("nasinnia") / path.relative_to(nasinnia)), "revision": revision(nasinnia), "sha256": digest(path.read_bytes())},
     }
     destination.mkdir(parents=True, exist_ok=True)
