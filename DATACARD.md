@@ -84,7 +84,7 @@ Preprocessing does not rewrite `text`. Two cleanups touched the field without ch
 
 **`explanation`** (LLM-cleaned) — scholarly notes drawn from Franko 1901 critical apparatus, cleaned by haiku agents. Present for 30,532 entries.
 
-**`hook`** (LLM artifact, v1.0.4) — a short fragment of the proverb used to highlight it on cards, 1–4 words long. 48,647 hooks were proposed by a Gemini model through the Gemini Developer API (`enrich/pass_c_gemini_api.py`) and 140 were produced by fallback rules in `enrich/pass_c.py`; `hook_source` records which, and one rule-based hook is empty. Each non-empty hook is a substring of `text`, a whole-word one in 48,785 of 48,786 cases; 10 hooks still end with a dot or comma. Hooks were validated for form, not audited for how well they capture the proverb. `corpus.xml` does not carry `hook` or `hook_source`.
+**`hook`** (LLM artifact, v1.0.4) — a short fragment of the proverb used to highlight it on cards, 1–4 words long. 48,647 hooks were proposed by Gemini models through the Gemini Developer API on its free tier (`enrich/pass_c_gemini_api.py`; the run ended on Gemini 3.1 Flash-Lite after Gemini 4 Hydrogen and Gemini 3.5 Flash-Lite answered with HTTP 503) and 140 were produced by fallback rules in `enrich/pass_c.py`; `hook_source` records which, and one rule-based hook is empty. Each non-empty hook is a substring of `text`, a whole-word one in 48,785 of 48,786 cases; 10 hooks still end with a dot or comma. Hooks were validated for form, not audited for how well they capture the proverb. `corpus.xml` is a four-field view (`text`, `modern_text`, `category`, `sources`) and carries none of the other columns, `hook` and `hook_source` included.
 
 **`variant_group`** (computed) — rapidfuzz `token_set_ratio ≥ 85` grouping, capped: groups larger than 8 members dissolved to prevent over-linking. Final: 5,064 groups. Groups are link-only and non-destructive (records are never merged or modified).
 
@@ -145,7 +145,7 @@ Cite as: Yemelianov, Dmytro (2026). *verba — Ukrainian Proverbs Corpus* (v1.0.
 
 **Update cadence:** as new historical sources are digitized and ingested or as corrections accumulate. The tesseract + LLM pipeline (`expand/`) is reusable for additional archive.org sources.
 
-**Reproducibility note:** `modern_text`, `category`, and `variant_group` are committed LLM artifacts. Regenerating them requires Claude Code; the outputs are not byte-reproducible but quality is audited (see `enrich/REPORT.md`). Regenerating `hook` requires a Gemini API key for `enrich/pass_c_gemini_api.py`; only the 140 rule-based hooks are deterministic.
+**Reproducibility note:** `modern_text`, `category`, and `variant_group` are committed LLM artifacts. Regenerating them requires Claude Code; the outputs are not byte-reproducible but quality is audited (see `enrich/REPORT.md`). Regenerating `hook` requires a Gemini API key for `enrich/pass_c_gemini_api.py`; only the 140 rule-based hooks are deterministic. Pass the model with `--model`: the script's default, `gemini-4-hydrogen`, is one the committed run moved away from. The batch checkpoints that recorded the model for each batch are not part of the repository, so the share of each model in the 48,647 is not known.
 
 ---
 

@@ -163,8 +163,9 @@ trade_money, ethnic_local, emotion_mood, nature_weather, appearance_reputation, 
 `category`, `modern_text`, cleaned `explanation`, and the tuned `variant_group` are **LLM-generated
 data artifacts** (produced by batched Claude Code agents — not a deterministic build).
 Regenerating them requires Claude Code. See `enrich/REPORT.md` for the coverage and quality audit.
-`hook` is also model-generated: 48,647 hooks came from a Gemini model and 140 from fallback rules in
-`enrich/pass_c.py`, and `hook_source` says which. Hooks are validated as substrings of `text`, not audited for aptness.
+`hook` is also model-generated: 48,647 hooks came from Gemini models (the run ended on
+Gemini 3.1 Flash-Lite) and 140 from fallback rules in `enrich/pass_c.py`.
+`hook_source` says which. Hooks are validated as substrings of `text`, not audited for aptness.
 
 ## Sources
 - **Franko 1901** — Іван Франко, *Галицько-руські народні приповідки* (~30906 entries, with explanations).
