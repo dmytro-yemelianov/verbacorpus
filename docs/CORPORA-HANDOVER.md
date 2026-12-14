@@ -124,16 +124,16 @@ CI, реєстр і доки датасету. Нижче — що зробле�
   якого коливається щонайменше вдвічі, і три прогони поспіль впали від лімітів часу,
   а не від змін. [upa-archive#37](https://github.com/dmytro-yemelianov/upa-archive/pull/37)
   злито: старт сайту для e2e має 300 с замість 120, чотири найважчі unit-тести мають
-  по 60 с замість 15, глобальний ліміт лишився 15 с. Чернетка
-  [upa-archive#38](https://github.com/dmytro-yemelianov/upa-archive/pull/38) так само
-  розширює e2e-ліміти на CI до 90 с на тест і 30 с на перевірку: перший прогін `main`
-  після #37 впав на двох тестах генерації, які не вклалися у 30 с і 10 с.
+  по 60 с замість 15, глобальний ліміт лишився 15 с. Того ж дня злито
+  [upa-archive#38](https://github.com/dmytro-yemelianov/upa-archive/pull/38): e2e-ліміти
+  на CI тепер 90 с на тест і 30 с на перевірку. Перший прогін `main` після #37 впав
+  на двох тестах генерації, які не вклалися у 30 с і 10 с.
 - **Шрифти сторінок UPA.** Залог `feat/card-font-coverage` (`c57beea`) закомічений не
   в тому репозиторії: один із його чотирьох файлів, `app/src/card/recipe.ts`, — код
   карток Verba, решта три — UPA. UPA-половина —
-  чернетка [upa-archive#36](https://github.com/dmytro-yemelianov/upa-archive/pull/36):
-  `cozette_full` запасний шрифт, коли обраний бракує літери. Verba-половину, таблицю
-  покриття 22 шрифтів, закрито без злиття
+  [upa-archive#36](https://github.com/dmytro-yemelianov/upa-archive/pull/36), злито
+  того ж дня: `cozette_full` запасний шрифт, коли обраний бракує літери.
+  Verba-половину, таблицю покриття 22 шрифтів, закрито без злиття
   ([#43](https://github.com/dmytro-yemelianov/verbacorpus/pull/43)): її ніщо не читало,
   а вирок за 77 кодовими точками не годиться для вибору шрифту під конкретний текст.
   Аудит лишається відтворюваним скриптом `scripts/check-font-coverage.py` в upa-archive.
@@ -166,7 +166,7 @@ CI, реєстр і доки датасету. Нижче — що зробле�
   нотатки v1.0.4 мають охопити обидва; для цього в #44 додано `--notes-since`.
 - #42, реєстр парасольки.
 - `app/content/upa-release.json`: досі вказує на `30853c1`, що більш ніж на 30 комітів
-  позаду `main` UPA. Це розгортання, тому окремим кроком після злиття upa-archive#36.
+  позаду `main` UPA. Це розгортання, тому окремим кроком.
 
 ## Де продовжувати роботу
 
@@ -180,7 +180,7 @@ CI, реєстр і доки датасету. Нижче — що зробле�
 | --- | --- | --- | --- |
 | [verbacorpus](https://github.com/dmytro-yemelianov/verbacorpus) | `.` | `main`, `8864f65`. Відкриті PR: #42 (реєстр і цей хендовер), #44 (доки v1.0.4), #5 (редактор гліфів) | Публічний Worker прислів’їв, каталог, копія даних і браузерний перегляд «Без табу», бот |
 | [ua-bez-tabu](https://github.com/MurzikVasilyevich/ua-bez-tabu) | `../ua-bez-tabu` | `integrate/verbacorpus`, `6e5f64a` | Канонічний `synonyms.csv`, експортер словника |
-| [upa-archive](https://github.com/dmytro-yemelianov/upa-archive) | `../upa-archive` | `main`, `0f1f7ad`. Відкриті PR: #36, #38. Локально, без пуша: `feat/scan-catalogue` (`2d37eec`) у worktree `upa-kolbenheyer` | Канонічні орнаменти, геометрія, окремий сайт та API |
+| [upa-archive](https://github.com/dmytro-yemelianov/upa-archive) | `../upa-archive` | `main`, `c996df6`. Відкритих PR немає. Локально, без пуша: `feat/scan-catalogue` (`2d37eec`) у worktree `upa-kolbenheyer` | Канонічні орнаменти, геометрія, окремий сайт та API |
 | [nasinnia](https://github.com/dmytro-yemelianov/nasinnia) | `../nasinnia` | `main`, `a1a91bb` | Каталог растрових шрифтів, API, explorer і окрема Font Factory |
 
 Ревізії описують локальний стан, а не підтвердження публікації цих гілок на GitHub.
